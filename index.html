@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHONA · GIS Land & Carbon MRV Console</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="console-header">
+      <span class="rivet tl"></span>
+      <span class="rivet tr"></span>
+      <span class="rivet bl"></span>
+      <span class="rivet br"></span>
+
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-seal"><span>SHONA<br>MRV</span></div>
+          <div class="brand-text">
+            <h1>Land &amp; Carbon MRV Console</h1>
+            <p class="subtitle">Geographic Information System · Measurement, Reporting &amp; Verification</p>
+            <p class="meta-line">Neycha Cohort 4 · Partnerships for Forests · East Africa</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="control-cluster">
+            <label>Programme</label>
+            <div class="toggle-row" id="programmeToggles">
+              <button type="button" class="toggle-btn active" data-programme="All">All</button>
+              <button type="button" class="toggle-btn" data-programme="Rootical">Rootical</button>
+              <button type="button" class="toggle-btn" data-programme="Neycha">Neycha</button>
+            </div>
+          </div>
+
+          <div class="control-cluster">
+            <label>Reporting Round</label>
+            <select class="round-select" id="roundSelect" aria-label="Reporting round">
+              <option value="2026-Q2">2026-Q2</option>
+              <option value="2026-Q1">2026-Q1</option>
+              <option value="2025-Q4">2025-Q4</option>
+              <option value="2025-Q3">2025-Q3</option>
+              <option value="2025-Q2">2025-Q2</option>
+            </select>
+          </div>
+
+          <div class="status-lamp">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="lamp-label">MRV Live · Baseline Pilot</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Gauges -->
+    <section class="gauge-rail" id="gaugeRail" aria-label="Portfolio impact gauges">
+      <article class="gauge" data-key="land">
+        <div class="gauge-label">Land Under Restoration</div>
+        <div class="gauge-dial">
+          <div class="gauge-face">
+            <span class="gauge-value" id="gLand">—</span>
+            <span class="gauge-unit">hectares</span>
+          </div>
+        </div>
+        <div class="gauge-sub" id="gLandSub">vs 54,000 ha target</div>
+        <div class="gauge-target"><span id="gLandBar" style="width:0%"></span></div>
+      </article>
+
+      <article class="gauge" data-key="carbon">
+        <div class="gauge-label">Net Carbon Benefit</div>
+        <div class="gauge-dial">
+          <div class="gauge-face">
+            <span class="gauge-value" id="gCarbon">—</span>
+            <span class="gauge-unit">tCO₂e</span>
+          </div>
+        </div>
+        <div class="gauge-sub" id="gCarbonSub">EX-ACT · IPCC aligned</div>
+        <div class="gauge-target"><span id="gCarbonBar" style="width:0%"></span></div>
+      </article>
+
+      <article class="gauge" data-key="farmers">
+        <div class="gauge-label">Active Farmers</div>
+        <div class="gauge-dial">
+          <div class="gauge-face">
+            <span class="gauge-value" id="gFarmers">—</span>
+            <span class="gauge-unit">households</span>
+          </div>
+        </div>
+        <div class="gauge-sub" id="gFarmersSub">Gender · Youth inclusive</div>
+        <div class="gauge-target"><span id="gFarmersBar" style="width:0%"></span></div>
+      </article>
+
+      <article class="gauge" data-key="jobs">
+        <div class="gauge-label">Direct Jobs Created</div>
+        <div class="gauge-dial">
+          <div class="gauge-face">
+            <span class="gauge-value" id="gJobs">—</span>
+            <span class="gauge-unit">positions</span>
+          </div>
+        </div>
+        <div class="gauge-sub" id="gJobsSub">Women share tracked</div>
+        <div class="gauge-target"><span id="gJobsBar" style="width:0%"></span></div>
+      </article>
+
+      <article class="gauge" data-key="finance">
+        <div class="gauge-label">Finance Mobilised</div>
+        <div class="gauge-dial">
+          <div class="gauge-face">
+            <span class="gauge-value" id="gFinance">—</span>
+            <span class="gauge-unit">KES M</span>
+          </div>
+        </div>
+        <div class="gauge-sub" id="gFinanceSub">Enterprise capital</div>
+        <div class="gauge-target"><span id="gFinanceBar" style="width:0%"></span></div>
+      </article>
+    </section>
+
+    <!-- Inclusion & biodiversity strip -->
+    <section class="insight-strip" aria-label="Gender, youth and biodiversity">
+      <div class="insight-chip">
+        <span class="insight-k">Women in jobs</span>
+        <span class="insight-v" id="insWomenJobs">—</span>
+      </div>
+      <div class="insight-chip">
+        <span class="insight-k">Women farmers</span>
+        <span class="insight-v" id="insWomenFarmers">—</span>
+      </div>
+      <div class="insight-chip">
+        <span class="insight-k">Youth jobs</span>
+        <span class="insight-v" id="insYouthJobs">—</span>
+      </div>
+      <div class="insight-chip">
+        <span class="insight-k">Avg tree species</span>
+        <span class="insight-v" id="insSpecies">—</span>
+      </div>
+      <div class="insight-chip">
+        <span class="insight-k">Indigenous spp.</span>
+        <span class="insight-v" id="insIndigenous">—</span>
+      </div>
+      <div class="insight-chip">
+        <span class="insight-k">FMNR area</span>
+        <span class="insight-v" id="insFmnr">—</span>
+      </div>
+      <div class="insight-chip">
+        <span class="insight-k">Tree survival</span>
+        <span class="insight-v" id="insSurvival">—</span>
+      </div>
+    </section>
+
+    <!-- Main: Map + Side panels -->
+    <section class="main-grid">
+      <div class="panel map-panel">
+        <div class="panel-head">
+          <h2>Sourcing Polygons · Tree Cover Monitoring</h2>
+          <span class="panel-badge">GEE · Open Source GIS</span>
+        </div>
+        <div class="map-frame">
+          <div id="map"></div>
+          <div class="map-legend">
+            <div class="leg-row"><span class="dot rootical"></span> Rootical (startup studio)</div>
+            <div class="leg-row"><span class="dot neycha"></span> Neycha (growth AEEs)</div>
+            <div class="leg-row" style="margin-top:6px;opacity:0.7">Pin size ∝ restoration hectares</div>
+          </div>
+        </div>
+        <div class="map-stats">
+          <div class="map-stat">
+            <div class="v" id="msMapped">—</div>
+            <div class="l">Mapped sourcing ha</div>
+          </div>
+          <div class="map-stat">
+            <div class="v" id="msCover">—</div>
+            <div class="l">Current tree cover ha</div>
+          </div>
+          <div class="map-stat">
+            <div class="v" id="msGain">—</div>
+            <div class="l">Net cover gain ha</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Portfolio Trends</h2>
+            <span class="panel-badge">Quarterly MEL</span>
+          </div>
+          <div class="panel-body">
+            <div class="parchment-well">
+              <div class="well-title">Restoration Area &amp; Farmer Reach</div>
+              <div class="chart-box"><canvas id="trendChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Carbon Balance · EX-ACT</h2>
+            <span class="panel-badge">IPCC · FAO</span>
+          </div>
+          <div class="panel-body">
+            <div class="parchment-well">
+              <div class="well-title">2026 Assessment Year</div>
+              <div class="carbon-balance">
+                <div class="carbon-tile">
+                  <div class="v" id="cRemovals">—</div>
+                  <div class="l">Removals tCO₂e</div>
+                </div>
+                <div class="carbon-tile">
+                  <div class="v" id="cAvoided">—</div>
+                  <div class="l">Avoided emissions</div>
+                </div>
+                <div class="carbon-tile">
+                  <div class="v" id="cEmissions">—</div>
+                  <div class="l">Gross emissions</div>
+                </div>
+                <div class="carbon-tile highlight">
+                  <div class="v" id="cNet">—</div>
+                  <div class="l">Net carbon benefit</div>
+                </div>
+              </div>
+              <div class="ndvi-strip">
+                <div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--brass-shadow);font-family:var(--font-display);min-width:70px">NDVI Δ</div>
+                <div class="ndvi-meter"><div class="ndvi-needle" id="ndviNeedle"></div></div>
+                <div class="ndvi-val" id="ndviVal">—</div>
+              </div>
+              <p style="margin-top:8px;font-size:0.65rem;color:var(--ink-soft);font-style:italic" id="verifyNote">
+                Field verification &amp; ground-truthing against GIS outputs
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower: Ledger + Value chains -->
+    <section class="lower-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Enterprise Portfolio Ledger</h2>
+          <span class="panel-badge" id="ledgerCount">20 enterprises</span>
+        </div>
+        <div class="panel-body">
+          <div class="ledger-scroll">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Enterprise</th>
+                  <th>Prog</th>
+                  <th>County</th>
+                  <th>Chain</th>
+                  <th>Ha</th>
+                  <th>Farmers</th>
+                  <th>Jobs</th>
+                  <th>tCO₂e</th>
+                  <th>Survival</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Value Chains</h2>
+            <span class="panel-badge">Restoration ha</span>
+          </div>
+          <div class="panel-body">
+            <div class="parchment-well">
+              <div class="well-title">Commodity Distribution</div>
+              <div class="bar-list" id="valueChainBars"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Regreening Interventions</h2>
+            <span class="panel-badge">Site activities</span>
+          </div>
+          <div class="panel-body">
+            <div class="parchment-well">
+              <div class="well-title">Activity Mix · Ground-truthed</div>
+              <div class="bar-list" id="interventionBars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="console-footer">
+      <div>
+        <strong>SHONA</strong> Growing Good Businesses · GIS-Enabled Land &amp; Carbon MRV Module · Workstream 3
+      </div>
+      <div>
+        Synthetic demonstration dataset · <span id="footerRound">2026-Q2</span> · Evidence for IMEL Expert proposal
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
